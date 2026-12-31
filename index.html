@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Новогодняя викторина — Сетевая</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #0b1a3a 0%, #1a3a6b 50%, #0b1a3a 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #fff;
+  }
+  .container {
+    max-width: 700px;
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #ffd700, #ff6b6b, #4ecdc4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    text-align: center;
+    color: #a0c4ff;
+    margin-bottom: 25px;
+    font-size: 14px;
+  }
+  .hidden { display: none !important; }
+  .btn {
+    display: block;
+    width: 100%;
+    margin-top: 15px;
+    padding: 15px;
+    background: linear-gradient(90deg, #ffd700, #ff6b6b);
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0b1a3a;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255,215,0,0.4);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.25);
+    box-shadow: none;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.25s;
+    margin-bottom: 12px;
+  }
+  input:focus { border-color: #ffd700; }
+  input::placeholder { color: rgba(255,255,255,0.4); }
+  .mode-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .mode-btn.active {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.2);
+    color: #ffd700;
+  }
+  .mode-btn:hover { background: rgba(255,255,255,0.15); }
+
+  .progress {
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    margin-bottom: 25px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd700, #ff6b6b);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .question {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+  .question-number {
+    color: #ffd700;
+    font-size: 14px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 15px 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+  }
+  .option:hover {
+    background: rgba(255,255,255,0.2);
+    border-color: #ffd700;
+    transform: translateX(5px);
+  }
+  .option.correct {
+    background: rgba(46, 204, 113, 0.35);
+    border-color: #2ecc71;
+    box-shadow: 0 0 20px rgba(46, 204, 113, 0.4);
+  }
+  .option.wrong {
+    background: rgba(231, 76, 60, 0.3);
+    border-color: #e74c3c;
+  }
+  .option.disabled {
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255,215,0,0.2);
+    color: #ffd700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .option-text { flex: 1; }
+  .option-voters {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .voter-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ffd700;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffd700;
+    animation: pop 0.3s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .feedback {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-align: center;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+  }
+  .feedback.wrong {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+  }
+  .snowflake {
+    position: fixed;
+    top: -10px;
+    color: #fff;
+    font-size: 20px;
+    animation: fall linear infinite;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  @keyframes fall {
+    to { transform: translateY(100vh) rotate(360deg); }
+  }
+
+  .players-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .player-chip {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.1);
+    border: 2px solid transparent;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .player-chip.active {
+    border-color: #ffd700;
+    background: rgba(255,215,0,0.2);
+    transform: scale(1.05);
+  }
+  .player-chip .chip-score { opacity: 0.8; }
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .avatar-placeholder {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,215,0,0.25);
+    color: #ffd700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .turn-banner {
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    font-weight: 700;
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .turn-banner .turn-name { color: #ffd700; }
+
+  .timer-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2ecc71, #ffd700, #ff6b6b);
+    border-radius: 3px;
+    width: 100%;
+    transition: width 1s linear;
+  }
+  .timer-text {
+    text-align: center;
+    font-size: 14px;
+    color: #ffd700;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .status-box {
+    text-align: center;
+    padding: 25px 20px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    margin-bottom: 20px;
+  }
+  .status-box .big-emoji {
+    font-size: 60px;
+    margin-bottom: 15px;
+  }
+  .status-box p {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .status-box .hint {
+    color: #a0c4ff;
+    font-size: 14px;
+  }
+  .code-display {
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 8px;
+    color: #ffd700;
+    text-align: center;
+    padding: 20px;
+    background: rgba(255,215,0,0.1);
+    border-radius: 16px;
+    border: 2px dashed rgba(255,215,0,0.4);
+    margin: 15px 0;
+    font-family: 'Courier New', monospace;
+  }
+  .room-code-input {
+    text-align: center;
+    font-size: 24px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .result {
+    text-align: center;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result-emoji { font-size: 60px; margin-bottom: 10px; }
+  .result-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .leaderboard-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .leaderboard-row.first {
+    background: rgba(255,215,0,0.2);
+    border-color: rgba(255,215,0,0.5);
+  }
+  .leaderboard-rank {
+    font-size: 20px;
+    font-weight: 800;
+    width: 30px;
+    text-align: center;
+  }
+  .leaderboard-name {
+    flex: 1;
+    font-size: 17px;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .leaderboard-score {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffd700;
+  }
+  .connection-status {
+    text-align: center;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+  .connection-status.connected {
+    background: rgba(46, 204, 113, 0.2);
+    color: #2ecc71;
+  }
+  .connection-status.disconnected {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+  }
+  .connection-status.waiting {
+    background: rgba(255,215,0,0.15);
+    color: #ffd700;
+  }
+
+  .profile-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .avatar-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+  .avatar-preview {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    border: 3px solid rgba(255,215,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .avatar-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .avatar-preview .avatar-placeholder-big {
+    font-size: 36px;
+    color: #ffd700;
+  }
+  .avatar-upload-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,215,0,0.4);
+    background: rgba(255,215,0,0.1);
+    color: #ffd700;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .avatar-upload-btn:hover {
+    background: rgba(255,215,0,0.2);
+  }
+  .avatar-upload-btn input { display: none; }
+  .avatar-hint {
+    font-size: 12px;
+    color: #a0c4ff;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🎄 Новогодняя викторина 🎄</h1>
+  <p class="subtitle">15 вопросов из 150 · 10 секунд на ответ</p>
+
+  <div id="setup">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeSolo" onclick="setMode('solo')">👤 Один</button>
+      <button class="mode-btn" id="modeNet" onclick="setMode('net')">🌐 По сети</button>
+    </div>
+
+    <div id="soloSetup">
+      <input type="text" id="soloName" placeholder="Введи своё имя" maxlength="20" value="Игрок">
+      <button class="btn" onclick="startSolo()">🎅 Начать викторину</button>
+    </div>
+
+    <div id="netSetup" class="hidden">
+      <div class="profile-card">
+        <div class="avatar-picker">
+          <div class="avatar-preview" id="avatarPreview">
+            <span class="avatar-placeholder-big">🎅</span>
+          </div>
+          <label class="avatar-upload-btn">
+            📷 Выбрать иконку
+            <input type="file" id="avatarInput" accept="image/*" onchange="handleAvatar(event)">
+          </label>
+          <div class="avatar-hint">Выбери фото из галереи телефона</div>
+        </div>
+        <input type="text" id="nickInput" placeholder="Введи своё имя" maxlength="20" value="Игрок">
+      </div>
+
+      <button class="btn" onclick="createRoom()">🏠 Создать комнату (Хост)</button>
+      <div style="text-align:center;color:#a0c4ff;margin:10px 0;">— или —</div>
+      <input type="text" id="joinCode" class="room-code-input" placeholder="КОД" maxlength="4">
+      <button class="btn btn-secondary" onclick="joinRoom()">🚪 Присоединиться</button>
+      <div id="netStatus" class="connection-status hidden"></div>
+    </div>
+  </div>
+
+  <div id="hostRoom" class="hidden">
+    <div class="status-box">
+      <div class="big-emoji">🏠</div>
+      <p>Комната создана!</p>
+      <p class="hint">Сообщи код друзьям:</p>
+    </div>
+    <div class="code-display" id="roomCodeDisplay">----</div>
+    <div id="hostPlayersList" class="players-bar"></div>
+    <div id="hostStatus" class="connection-status waiting">Ожидание игроков...</div>
+    <button class="btn" id="hostStartBtn" onclick="hostStartGame()" disabled>🎅 Начать игру</button>
+    <button class="btn btn-secondary" onclick="leaveRoom()">← Назад</button>
+  </div>
+
+  <div id="clientWait" class="hidden">
+    <div class="status-box">
+      <div class="big-emoji">⏳</div>
+      <p>Подключение к комнате <strong id="clientRoomCode"></strong></p>
+      <p class="hint" id="clientWaitText">Ожидание начала игры...</p>
+    </div>
+    <div id="clientPlayersList" class="players-bar"></div>
+    <button class="btn btn-secondary" onclick="leaveRoom()">← Выйти</button>
+  </div>
+
+  <div id="game" class="hidden">
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="playersBar" class="players-bar"></div>
+
+    <div id="turnBanner" class="turn-banner hidden">
+      Отвечает: <span class="turn-name" id="turnName"></span>
+    </div>
+
+    <div id="timerBar" class="timer-bar hidden">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+    <div id="timerText" class="timer-text hidden"></div>
+
+    <div id="questionArea">
+      <div class="question-number" id="questionNumber"></div>
+      <div class="question" id="questionText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div id="waitingArea" class="status-box hidden">
+      <div class="big-emoji">⏳</div>
+      <p id="waitingText">Ожидание ответа...</p>
+    </div>
+  </div>
+
+  <div id="result" class="result">
+    <div class="result-emoji" id="resultEmoji"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="leaderboard" id="leaderboard"></div>
+    <button class="btn" onclick="restartQuiz()">🔄 Пройти ещё раз</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+const allQuestions = [
+  { q: "Когда в России официально отмечают Новый год?", o: ["31 декабря", "1 января", "7 января", "25 декабря"], a: 1 },
+  { q: "Кто является главным Дедом Морозом в России?", o: ["Санта-Клаус", "Дед Мороз", "Снеговик", "Йоулупукки"], a: 1 },
+  { q: "Как зовут внучку Деда Мороза?", o: ["Снегурочка", "Снежная Королева", "Марья-Искусница", "Алёнушка"], a: 0 },
+  { q: "Какой город считается родиной Деда Мороза в России?", o: ["Москва", "Санкт-Петербург", "Великий Устюг", "Новгород"], a: 2 },
+  { q: "Что принято дарить на Новый год в России?", o: ["Только деньги", "Подарки", "Цветы", "Книги"], a: 1 },
+  { q: "Как называется главная новогодняя ёлка страны?", o: ["Кремлёвская ёлка", "Красная ёлка", "Царь-ёлка", "Главная ёлка"], a: 0 },
+  { q: "Какой фрукт традиционно украшает новогодний стол?", o: ["Яблоко", "Мандарин", "Банан", "Груша"], a: 1 },
+  { q: "Что бьют в полночь на Новый год?", o: ["Барабаны", "Куранты", "Колокола", "Гонг"], a: 1 },
+  { q: "Как называется песня, которую поют в новогоднюю ночь?", o: ["«В лесу родилась ёлочка»", "«С новым годом!»", "«Новогодняя»", "«Ёлка-ёлочка»"], a: 0 },
+  { q: "Сколько раз бьют куранты в новогоднюю ночь?", o: ["10", "11", "12", "13"], a: 2 },
+  { q: "Какой персонаж приходит с подарками в Италии?", o: ["Баббо Натале", "Бефана", "Санта-Клаус", "Дед Мороз"], a: 1 },
+  { q: "Что принято загадывать в новогоднюю ночь?", o: ["Желание", "Стих", "Песню", "Загадку"], a: 0 },
+  { q: "Как называется украшение на ёлку в виде шара?", o: ["Шарик", "Бусы", "Гирлянда", "Фонарик"], a: 0 },
+  { q: "Какой месяц является последним в году?", o: ["Ноябрь", "Декабрь", "Январь", "Февраль"], a: 1 },
+  { q: "Что символизирует ёлка на Новый год?", o: ["Богатство", "Вечную жизнь и обновление", "Удачу", "Здоровье"], a: 1 },
+  { q: "Какого числа отмечают Старый Новый год?", o: ["13 января", "14 января", "31 декабря", "1 января"], a: 1 },
+  { q: "Кто такой Снеговик?", o: ["Друг Деда Мороза", "Снежный человек", "Помощник Снегурочки", "Злой персонаж"], a: 0 },
+  { q: "Что обычно кладут под ёлку?", o: ["Подарки", "Камни", "Книги", "Цветы"], a: 0 },
+  { q: "Как называется новогоднее украшение из бумаги?", o: ["Снежинка", "Гирлянда", "Мишура", "Дождик"], a: 0 },
+  { q: "Какой напиток традиционно пьют на Новый год?", o: ["Чай", "Шампанское", "Кофе", "Молоко"], a: 1 },
+  { q: "Что делают люди в новогоднюю ночь?", o: ["Спят", "Загадывают желания", "Работают", "Учатся"], a: 1 },
+  { q: "Как называется главный новогодний салат?", o: ["Оливье", "Цезарь", "Винегрет", "Мимоза"], a: 0 },
+  { q: "Кто такой Дед Мороз в других странах?", o: ["Санта-Клаус", "Баба-Яга", "Кощей", "Леший"], a: 0 },
+  { q: "Какого цвета шуба Деда Мороза?", o: ["Красная", "Синяя", "Зелёная", "Жёлтая"], a: 0 },
+  { q: "Что украшает верхушку ёлки?", o: ["Звезда", "Шар", "Снежинка", "Колокольчик"], a: 0 },
+  { q: "Как называется песня про ёлочку?", o: ["«В лесу родилась ёлочка»", "«Ёлочка»", "«Новогодняя ёлка»", "«Ёлка»"], a: 0 },
+  { q: "Какой праздник отмечают 7 января?", o: ["Новый год", "Рождество", "Старый Новый год", "Крещение"], a: 1 },
+  { q: "Что дарят детям на Новый год?", o: ["Подарки", "Деньги", "Одежду", "Книги"], a: 0 },
+  { q: "Как называется новогодний персонаж в США?", o: ["Санта-Клаус", "Дед Мороз", "Бефана", "Йоулупукки"], a: 0 },
+  { q: "Какой цвет ассоциируется с Новым годом?", o: ["Красный", "Чёрный", "Серый", "Коричневый"], a: 0 },
+  { q: "Что делают с ёлкой после праздника?", o: ["Выбрасывают", "Сажают", "Хранят", "Дарят"], a: 0 },
+  { q: "Как называется новогодняя песня про снег?", o: ["«Снег»", "«Снежинка»", "«Белый снег»", "«Снегопад»"], a: 0 },
+  { q: "Кто такой Йоулупукки?", o: ["Финский Дед Мороз", "Шведский гном", "Норвежский тролль", "Датский эльф"], a: 0 },
+  { q: "Какой месяц начинает год?", o: ["Январь", "Декабрь", "Февраль", "Март"], a: 0 },
+  { q: "Что обычно едят на Новый год?", o: ["Мандарины", "Арбузы", "Яблоки", "Бананы"], a: 0 },
+  { q: "Как называется новогодний венок?", o: ["Венок", "Гирлянда", "Бусы", "Цепь"], a: 0 },
+  { q: "Какого цвета мандарины?", o: ["Оранжевые", "Красные", "Зелёные", "Жёлтые"], a: 0 },
+  { q: "Что делают в 12 часов ночи?", o: ["Загадывают желание", "Спят", "Едят", "Гуляют"], a: 0 },
+  { q: "Как называется новогодний персонаж в Италии?", o: ["Бефана", "Санта-Клаус", "Дед Мороз", "Йоулупукки"], a: 0 },
+  { q: "Какой праздник самый любимый у детей?", o: ["Новый год", "День рождения", "8 марта", "1 сентября"], a: 0 },
+  { q: "Что такое снежинка?", o: ["Кристаллик льда", "Капля воды", "Пушинка", "Пылинка"], a: 0 },
+  { q: "Как называется новогодняя ёлка в Англии?", o: ["Christmas tree", "New Year tree", "Holiday tree", "Winter tree"], a: 0 },
+  { q: "Кто такой Санта-Клаус?", o: ["Рождественский дед", "Снеговик", "Эльф", "Гном"], a: 0 },
+  { q: "Какого цвета снег?", o: ["Белый", "Синий", "Серый", "Жёлтый"], a: 0 },
+  { q: "Что обычно вешают на ёлку?", o: ["Шары", "Камни", "Ложки", "Книги"], a: 0 },
+  { q: "Как называется новогодний салют?", o: ["Фейерверк", "Салют", "Петарда", "Хлопушка"], a: 0 },
+  { q: "Какой праздник отмечают 1 января?", o: ["Новый год", "Рождество", "Пасха", "Масленица"], a: 0 },
+  { q: "Кто такая Снегурочка?", o: ["Внучка Деда Мороза", "Дочь Снежной Королевы", "Сестра Снеговика", "Подруга Бабы-Яги"], a: 0 },
+  { q: "Как называется новогоднее угощение?", o: ["Конфеты", "Овощи", "Фрукты", "Каша"], a: 0 },
+  { q: "Что делают дети на Новый год?", o: ["Читают стихи", "Спят", "Работают", "Учатся"], a: 0 },
+  { q: "Какой зверь помогает Деду Морозу?", o: ["Олень", "Медведь", "Волк", "Заяц"], a: 0 },
+  { q: "Как называется новогодняя сказка?", o: ["«Морозко»", "«Колобок»", "«Репка»", "«Теремок»"], a: 0 },
+  { q: "Какого цвета нос у Снеговика?", o: ["Оранжевый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что обычно говорят в Новый год?", o: ["«С Новым годом!»", "«С днём рождения!»", "«С праздником!»", "«Ура!»"], a: 0 },
+  { q: "Как называется новогодняя гирлянда?", o: ["Гирлянда", "Венок", "Бусы", "Цепь"], a: 0 },
+  { q: "Какой праздник отмечают 14 января?", o: ["Старый Новый год", "Новый год", "Рождество", "Крещение"], a: 0 },
+  { q: "Кто такой Баббо Натале?", o: ["Итальянский Дед Мороз", "Французский Дед Мороз", "Немецкий Дед Мороз", "Испанский Дед Мороз"], a: 0 },
+  { q: "Что такое мишура?", o: ["Новогоднее украшение", "Сладость", "Игрушка", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж во Франции?", o: ["Пер-Ноэль", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета ёлка?", o: ["Зелёная", "Красная", "Синяя", "Жёлтая"], a: 0 },
+  { q: "Что обычно пьют дети на Новый год?", o: ["Сок", "Шампанское", "Вино", "Пиво"], a: 0 },
+  { q: "Как называется новогодний персонаж в Германии?", o: ["Вайнахтсман", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Что такое хлопушка?", o: ["Новогодняя игрушка", "Сладость", "Песня", "Танец"], a: 0 },
+  { q: "Как называется новогодний персонаж в Швеции?", o: ["Йоулупукки", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета мантия Деда Мороза?", o: ["Красная", "Синяя", "Зелёная", "Белая"], a: 0 },
+  { q: "Что обычно дарят на Новый год?", o: ["Подарки", "Камни", "Листья", "Воду"], a: 0 },
+  { q: "Как называется новогодний персонаж в Норвегии?", o: ["Юлениссен", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снеговик?", o: ["Белый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что такое серпантин?", o: ["Новогоднее украшение", "Сладость", "Игрушка", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Дании?", o: ["Юлеманден", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета подарок?", o: ["Любого", "Только красный", "Только синий", "Только зелёный"], a: 0 },
+  { q: "Что обычно едят на Новый год в России?", o: ["Оливье", "Пиццу", "Суши", "Бургеры"], a: 0 },
+  { q: "Как называется новогодний персонаж в Испании?", o: ["Папа Ноэль", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета звезда на ёлке?", o: ["Золотая", "Серебряная", "Красная", "Синяя"], a: 0 },
+  { q: "Что такое дождик на ёлке?", o: ["Украшение", "Погода", "Сладость", "Игрушка"], a: 0 },
+  { q: "Как называется новогодний персонаж в Голландии?", o: ["Синтерклаас", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снежинка?", o: ["Белая", "Красная", "Синяя", "Зелёная"], a: 0 },
+  { q: "Что обычно вешают на дверь на Новый год?", o: ["Венок", "Шары", "Гирлянду", "Бусы"], a: 0 },
+  { q: "Как называется новогодний персонаж в Бельгии?", o: ["Синтерклаас", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета шар на ёлке?", o: ["Любого", "Только красный", "Только синий", "Только зелёный"], a: 0 },
+  { q: "Что такое конфетти?", o: ["Новогоднее украшение", "Сладость", "Игрушка", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Австрии?", o: ["Вайнахтсман", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета гирлянда?", o: ["Разноцветная", "Только красная", "Только синяя", "Только зелёная"], a: 0 },
+  { q: "Что обычно говорят дети Деду Морозу?", o: ["Стихи", "Песни", "Анекдоты", "Сказки"], a: 0 },
+  { q: "Как называется новогодний персонаж в Швейцарии?", o: ["Самыхлаус", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета мишура?", o: ["Разноцветная", "Только красная", "Только синяя", "Только зелёная"], a: 0 },
+  { q: "Что такое бенгальский огонь?", o: ["Новогодний огонь", "Сладость", "Игрушка", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Польше?", o: ["Святой Николай", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снеговик?", o: ["Белый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что обычно кладут в подарок?", o: ["Сладости", "Камни", "Листья", "Воду"], a: 0 },
+  { q: "Как называется новогодний персонаж в Чехии?", o: ["Святой Николай", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета нос у снеговика?", o: ["Оранжевый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что такое новогодняя открытка?", o: ["Поздравление", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Словакии?", o: ["Святой Николай", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета шуба Снегурочки?", o: ["Голубая", "Красная", "Зелёная", "Жёлтая"], a: 0 },
+  { q: "Что обычно делают на Новый год?", o: ["Веселятся", "Спят", "Работают", "Учатся"], a: 0 },
+  { q: "Как называется новогодний персонаж в Венгрии?", o: ["Микулаш", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета варежки Деда Мороза?", o: ["Белые", "Красные", "Синие", "Зелёные"], a: 0 },
+  { q: "Что такое новогодний стол?", o: ["Место праздника", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Румынии?", o: ["Мош Крэчун", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета борода Деда Мороза?", o: ["Белая", "Красная", "Синяя", "Зелёная"], a: 0 },
+  { q: "Что обычно поют на Новый год?", o: ["Песни", "Стихи", "Анекдоты", "Сказки"], a: 0 },
+  { q: "Как называется новогодний персонаж в Болгарии?", o: ["Дядо Коледа", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета посох Деда Мороза?", o: ["Синий", "Красный", "Зелёный", "Жёлтый"], a: 0 },
+  { q: "Что такое новогодний фейерверк?", o: ["Салют", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Сербии?", o: ["Божич Бата", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета мешок Деда Мороза?", o: ["Красный", "Синий", "Зелёный", "Жёлтый"], a: 0 },
+  { q: "Что обычно дарят на Новый год друзьям?", o: ["Подарки", "Камни", "Листья", "Воду"], a: 0 },
+  { q: "Как называется новогодний персонаж в Хорватии?", o: ["Дед Мраз", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снег на Новый год?", o: ["Белый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что такое новогоднее настроение?", o: ["Радость", "Грусть", "Скука", "Злость"], a: 0 },
+  { q: "Как называется новогодний персонаж в Словении?", o: ["Дед Мраз", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета ёлочные бусы?", o: ["Разноцветные", "Только красные", "Только синие", "Только зелёные"], a: 0 },
+  { q: "Что обычно говорят при встрече Нового года?", o: ["«С Новым годом!»", "«Привет!»", "«Пока!»", "«Спокойной ночи!»"], a: 0 },
+  { q: "Как называется новогодний персонаж в Македонии?", o: ["Дед Мраз", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снежинки на окне?", o: ["Белые", "Красные", "Синие", "Зелёные"], a: 0 },
+  { q: "Что такое новогодняя ёлка?", o: ["Символ праздника", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Греции?", o: ["Агиос Василис", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета подарок под ёлкой?", o: ["Любого", "Только красный", "Только синий", "Только зелёный"], a: 0 },
+  { q: "Что обычно едят на Новый год в Италии?", o: ["Панеттоне", "Пиццу", "Пасту", "Ризотто"], a: 0 },
+  { q: "Как называется новогодний персонаж в Турции?", o: ["Ноэль Баба", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снеговик на картинке?", o: ["Белый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что такое новогодний подарок?", o: ["Сюрприз", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Японии?", o: ["Хатсумодэ", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета мандарин?", o: ["Оранжевый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что обычно делают в новогоднюю ночь?", o: ["Гуляют", "Спят", "Работают", "Учатся"], a: 0 },
+  { q: "Как называется новогодний персонаж в Китае?", o: ["Шэн Дань Лао Жэнь", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета ёлочная звезда?", o: ["Золотая", "Серебряная", "Красная", "Синяя"], a: 0 },
+  { q: "Что такое новогодняя ночь?", o: ["Время праздника", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Индии?", o: ["Санта-Клаус", "Дед Мороз", "Бефана", "Йоулупукки"], a: 0 },
+  { q: "Какого цвета ёлочные шары?", o: ["Разноцветные", "Только красные", "Только синие", "Только зелёные"], a: 0 },
+  { q: "Что обычно говорят дети на Новый год?", o: ["«С Новым годом!»", "«Привет!»", "«Пока!»", "«Спокойной ночи!»"], a: 0 },
+  { q: "Как называется новогодний персонаж в Бразилии?", o: ["Папай Ноэль", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета снег?", o: ["Белый", "Красный", "Синий", "Зелёный"], a: 0 },
+  { q: "Что такое новогодняя песня?", o: ["Мелодия праздника", "Игрушка", "Сладость", "Танец"], a: 0 },
+  { q: "Как называется новогодний персонаж в Мексике?", o: ["Папай Ноэль", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета ёлочная мишура?", o: ["Разноцветная", "Только красная", "Только синяя", "Только зелёная"], a: 0 },
+  { q: "Что обычно дарят на Новый год детям?", o: ["Игрушки", "Камни", "Листья", "Воду"], a: 0 },
+  { q: "Как называется новогодний персонаж в Аргентине?", o: ["Папай Ноэль", "Санта-Клаус", "Дед Мороз", "Бефана"], a: 0 },
+  { q: "Какого цвета новогодний венок?", o: ["Зелёный", "Красный", "Синий", "Жёлтый"], a: 0 },
+  { q: "Что такое новогодняя сказка?", o: ["История о празднике", "Игрушка", "Сладость", "Песня"], a: 0 },
+  { q: "Как называется новогодний персонаж в Австралии?", o: ["Санта-Клаус", "Дед Мороз", "Бефана", "Йоулупукки"], a: 0 },
+  { q: "Какого цвета ёлочные бусы?", o: ["Разноцветные", "Только красные", "Только синие", "Только зелёные"], a: 0 },
+  { q: "Что обычно делают на Новый год?", o: ["Загадывают желания", "Спят", "Работают", "Учатся"], a: 0 },
+  { q: "Как называется новогодний персонаж в Канаде?", o: ["Санта-Клаус", "Дед Мороз", "Бефана", "Йоулупукки"], a: 0 },
+  { q: "Какого цвета снежинка?", o: ["Белая", "Красная", "Синяя", "Зелёная"], a: 0 },
+  { q: "Что такое новогодний салют?", o: ["Фейерверк", "Игрушка", "Сладость", "Песня"], a: 0 }
+];
+
+const letters = ["А", "Б", "В", "Г"];
+const QUESTION_COUNT = 15;
+const TIME_PER_QUESTION = 10;
+
+let mode = 'solo';
+let players = [];
+let current = 0;
+let currentPlayer = 0;
+let answered = false;
+let myId = null;
+let isHost = false;
+let roomCode = null;
+let mqttClient = null;
+let myAvatar = null;
+let gameQuestions = [];
+let timerInterval = null;
+let timeLeft = TIME_PER_QUESTION;
+let votes = {};
+let roundFinished = false;
+
+// ===== Статистика по игрокам для финального подсчёта =====
+// key: playerId, value: { correct: 0, wrong: 0, timeout: 0 }
+let playerStats = {};
+
+function ensureStats(playerId) {
+  if (!playerStats[playerId]) {
+    playerStats[playerId] = { correct: 0, wrong: 0, timeout: 0 };
+  }
+}
+
+function resetStats() {
+  playerStats = {};
+  players.forEach(p => ensureStats(p.id));
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('modeSolo').classList.toggle('active', m === 'solo');
+  document.getElementById('modeNet').classList.toggle('active', m === 'net');
+  document.getElementById('soloSetup').classList.toggle('hidden', m !== 'solo');
+  document.getElementById('netSetup').classList.toggle('hidden', m !== 'net');
+}
+
+function handleAvatar(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { alert('Файл слишком большой (макс. 2 МБ)'); return; }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const size = 128;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      myAvatar = canvas.toDataURL('image/jpeg', 0.75);
+      document.getElementById('avatarPreview').innerHTML = `<img src="${myAvatar}" alt="avatar">`;
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function avatarHTML(player, size = 28) {
+  if (player.avatar) {
+    return `<img class="avatar" src="${player.avatar}" alt="" style="width:${size}px;height:${size}px">`;
+  }
+  const initial = (player.name || '?').charAt(0).toUpperCase();
+  return `<span class="avatar-placeholder" style="width:${size}px;height:${size}px;font-size:${size * 0.45}px">${initial}</span>`;
+}
+
+function pickQuestions() {
+  const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, QUESTION_COUNT);
+}
+
+function startSolo() {
+  const name = document.getElementById('soloName').value.trim() || 'Игрок';
+  players = [{ id: 'solo', name, score: 0, isHost: true, avatar: null }];
+  gameQuestions = pickQuestions();
+  current = 0; currentPlayer = 0; myId = 'solo';
+  resetStats();
+  enterGame();
+  document.getElementById('turnBanner').classList.add('hidden');
+  document.getElementById('playersBar').classList.add('hidden');
+  document.getElementById('waitingArea').classList.add('hidden');
+  document.getElementById('questionArea').classList.remove('hidden');
+  loadQuestion();
+  startTimer();
+}
+
+function enterGame() {
+  document.getElementById('setup').classList.add('hidden');
+  document.getElementById('hostRoom').classList.add('hidden');
+  document.getElementById('clientWait').classList.add('hidden');
+  document.getElementById('game').classList.remove('hidden');
+  document.getElementById('result').classList.remove('show');
+  updatePlayersBar();
+}
+
+const MQTT_BROKER = 'wss://broker.emqx.io:8084/mqtt';
+const TOPIC_PREFIX = 'viq/';
+
+function generateCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function connectMQTT(onConnect) {
+  const client = mqtt.connect(MQTT_BROKER, {
+    clientId: 'viq_' + Math.random().toString(36).slice(2, 10),
+    clean: true, connectTimeout: 10000, reconnectPeriod: 0
+  });
+  client.on('connect', () => onConnect(client));
+  client.on('error', (err) => {
+    console.error('MQTT error:', err);
+    alert('Ошибка подключения: ' + err.message);
+    leaveRoom();
+  });
+  return client;
+}
+
+function publish(data) {
+  if (!mqttClient || !roomCode) return;
+  mqttClient.publish(TOPIC_PREFIX + roomCode, JSON.stringify(data));
+}
+
+function createRoom() {
+  const name = document.getElementById('nickInput').value.trim() || 'Хост';
+  const code = generateCode();
+  roomCode = code; isHost = true; myId = 'host';
+  players = [{ id: 'host', name, score: 0, isHost: true, avatar: myAvatar }];
+  resetStats();
+
+  const status = document.getElementById('netStatus');
+  status.className = 'connection-status waiting';
+  status.textContent = 'Подключение к сети...';
+  status.classList.remove('hidden');
+
+  mqttClient = connectMQTT((client) => {
+    client.subscribe(TOPIC_PREFIX + code, (err) => {
+      if (err) { alert('Ошибка подписки'); return; }
+      document.getElementById('setup').classList.add('hidden');
+      document.getElementById('hostRoom').classList.remove('hidden');
+      document.getElementById('roomCodeDisplay').textContent = code;
+      updateHostPlayersList();
+      document.getElementById('hostStatus').textContent = 'Ожидание игроков...';
+      document.getElementById('hostStatus').className = 'connection-status waiting';
+
+      client.on('message', (topic, payload) => {
+        try { handleHostMessage(JSON.parse(payload.toString())); }
+        catch (e) { console.error(e); }
+      });
+    });
+  });
+}
+
+function joinRoom() {
+  const code = document.getElementById('joinCode').value.trim().toUpperCase();
+  const name = document.getElementById('nickInput').value.trim() || 'Игрок';
+  if (!code || code.length !== 4) { alert('Введи 4-значный код'); return; }
+
+  const status = document.getElementById('netStatus');
+  status.className = 'connection-status waiting';
+  status.textContent = 'Подключение к сети...';
+  status.classList.remove('hidden');
+
+  roomCode = code; isHost = false;
+  myId = 'client-' + Math.random().toString(36).slice(2, 8);
+
+  mqttClient = connectMQTT((client) => {
+    client.subscribe(TOPIC_PREFIX + code, (err) => {
+      if (err) { alert('Ошибка подписки'); return; }
+      publish({ type: 'join', id: myId, name, avatar: myAvatar });
+      document.getElementById('setup').classList.add('hidden');
+      document.getElementById('clientWait').classList.remove('hidden');
+      document.getElementById('clientRoomCode').textContent = code;
+
+      client.on('message', (topic, payload) => {
+        try { handleClientMessage(JSON.parse(payload.toString())); }
+        catch (e) { console.error(e); }
+      });
+    });
+  });
+}
+
+function handleHostMessage(data) {
+  if (data.type === 'join') {
+    if (!players.find(p => p.id === data.id)) {
+      players.push({ id: data.id, name: data.name, score: 0, isHost: false, avatar: data.avatar || null });
+      ensureStats(data.id);
+    }
+    updateHostPlayersList();
+    publish({ type: 'players', players });
+  } else if (data.type === 'answer') {
+    if (roundFinished) return;
+    votes[data.id] = data.answer;
+    // Иконки не показываем до окончания раунда
+    if (Object.keys(votes).length >= players.length) {
+      finishRoundHost();
+    }
+  }
+}
+
+function handleClientMessage(data) {
+  if (data.type === 'players') {
+    players = data.players;
+    updateClientPlayersList();
+    if (players.length > 1) document.getElementById('clientWaitText').textContent = 'Игроки подключены. Ожидание старта...';
+  } else if (data.type === 'start') {
+    players = data.players;
+    gameQuestions = data.questions;
+    current = data.current;
+    currentPlayer = data.currentPlayer;
+    votes = {};
+    roundFinished = false;
+    if (data.stats) playerStats = data.stats;
+    document.getElementById('clientWait').classList.add('hidden');
+    enterGame();
+    document.getElementById('turnBanner').classList.remove('hidden');
+    document.getElementById('playersBar').classList.remove('hidden');
+    loadQuestionFromState(data.question);
+    startTimer();
+  } else if (data.type === 'nextQuestion') {
+    current = data.current;
+    currentPlayer = data.currentPlayer;
+    players = data.players || players;
+    votes = {};
+    roundFinished = false;
+    loadQuestionFromState(data.question);
+    updatePlayersBar();
+    document.getElementById('waitingArea').classList.add('hidden');
+    document.getElementById('questionArea').classList.remove('hidden');
+    document.getElementById('timerBar').classList.remove('hidden');
+    document.getElementById('timerText').classList.remove('hidden');
+    startTimer();
+  } else if (data.type === 'answerResult') {
+    stopTimer();
+    roundFinished = true;
+    players = data.players || players;
+    votes = data.votes || votes;
+    if (data.stats) playerStats = data.stats;
+    showAnswerResult(-2, data.correctAnswer);
+    updateVotersUI();
+    updatePlayersBar();
+    document.getElementById('timerBar').classList.add('hidden');
+    document.getElementById('timerText').classList.add('hidden');
+    document.getElementById('waitingArea').classList.add('hidden');
+    document.getElementById('questionArea').classList.remove('hidden');
+  } else if (data.type === 'finish') {
+    stopTimer();
+    players = data.players;
+    if (data.stats) playerStats = data.stats;
+    showResult();
+  } else if (data.type === 'waiting') {
+    document.getElementById('waitingArea').classList.remove('hidden');
+    document.getElementById('questionArea').classList.add('hidden');
+    document.getElementById('waitingText').textContent = data.text || 'Ожидание...';
+  }
+}
+
+function renderPlayersList(containerId) {
+  const list = document.getElementById(containerId);
+  if (!list) return;
+  list.innerHTML = '';
+  players.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    chip.innerHTML = `${avatarHTML(p, 24)}<span>${p.name}${p.isHost ? ' 👑' : ''}</span>`;
+    list.appendChild(chip);
+  });
+}
+function updateHostPlayersList() {
+  renderPlayersList('hostPlayersList');
+  document.getElementById('hostStartBtn').disabled = players.length < 2;
+  if (players.length >= 2) {
+    document.getElementById('hostStatus').textContent = `Игроков: ${players.length}. Можно начинать!`;
+    document.getElementById('hostStatus').className = 'connection-status connected';
+  }
+}
+function updateClientPlayersList() { renderPlayersList('clientPlayersList'); }
+
+function hostStartGame() {
+  if (players.length < 2) return;
+  gameQuestions = pickQuestions();
+  current = 0; currentPlayer = 0; votes = {}; roundFinished = false;
+  resetStats();
+  document.getElementById('hostRoom').classList.add('hidden');
+  enterGame();
+  document.getElementById('turnBanner').classList.remove('hidden');
+  document.getElementById('playersBar').classList.remove('hidden');
+  document.getElementById('waitingArea').classList.add('hidden');
+  document.getElementById('questionArea').classList.remove('hidden');
+  loadQuestion();
+  startTimer();
+
+  const q = gameQuestions[0];
+  publish({
+    type: 'start',
+    players, questions: gameQuestions,
+    stats: playerStats,
+    current: 0, currentPlayer: 0,
+    question: { q: q.q, o: q.o }
+  });
+}
+
+function renderQuestion(q) {
+  document.getElementById('questionNumber').textContent = `Вопрос ${current + 1} из ${gameQuestions.length}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('progressBar').style.width = `${(current / gameQuestions.length) * 100}%`;
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="option-letter">${letters[i]}</span><span class="option-text">${opt}</span><span class="option-voters" id="voters-${i}"></span>`;
+    div.onclick = () => selectAnswer(i);
+    optionsEl.appendChild(div);
+  });
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  updateVotersUI();
+}
+
+function loadQuestion() {
+  answered = false;
+  roundFinished = false;
+  votes = {};
+  renderQuestion(gameQuestions[current]);
+  updatePlayersBar();
+  document.getElementById('timerBar').classList.remove('hidden');
+  document.getElementById('timerText').classList.remove('hidden');
+}
+function loadQuestionFromState(q) {
+  answered = false;
+  roundFinished = false;
+  votes = {};
+  renderQuestion(q);
+  updatePlayersBar();
+  document.getElementById('timerBar').classList.remove('hidden');
+  document.getElementById('timerText').classList.remove('hidden');
+}
+
+function startTimer() {
+  stopTimer();
+  timeLeft = TIME_PER_QUESTION;
+  const bar = document.getElementById('timerBar');
+  const fill = document.getElementById('timerFill');
+  const text = document.getElementById('timerText');
+  bar.classList.remove('hidden');
+  text.classList.remove('hidden');
+  fill.style.transition = 'none';
+  fill.style.width = '100%';
+  text.textContent = `⏱ ${timeLeft} сек`;
+
+  requestAnimationFrame(() => {
+    fill.style.transition = `width ${TIME_PER_QUESTION}s linear`;
+    fill.style.width = '0%';
+  });
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    text.textContent = `⏱ ${timeLeft} сек`;
+    if (timeLeft <= 0) {
+      stopTimer();
+      timeUp();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function hideTimer() {
+  document.getElementById('timerBar').classList.add('hidden');
+  document.getElementById('timerText').classList.add('hidden');
+}
+
+function timeUp() {
+  if (answered) return;
+  answered = true;
+
+  if (mode === 'net') {
+    if (isHost) {
+      if (votes['host'] === undefined) votes['host'] = -1;
+      finishRoundHost();
+    } else {
+      if (votes[myId] === undefined) {
+        votes[myId] = -1;
+        publish({ type: 'answer', id: myId, answer: -1 });
+      }
+      document.querySelectorAll('#options .option').forEach(el => el.classList.add('disabled'));
+      document.getElementById('waitingArea').classList.remove('hidden');
+      document.getElementById('questionArea').classList.add('hidden');
+      document.getElementById('waitingText').textContent = 'Время вышло! Ожидание остальных...';
+    }
+  } else {
+    roundFinished = true;
+    hideTimer();
+    votes[myId] = -1;
+    // Статистика таймаута
+    ensureStats(myId);
+    playerStats[myId].timeout++;
+    showAnswerResult(-1, gameQuestions[current].a);
+    updateVotersUI();
+    setTimeout(() => nextQuestionSolo(), 2500);
+  }
+}
+
+function selectAnswer(index) {
+  if (answered || roundFinished) return;
+  answered = true;
+  stopTimer();
+
+  if (mode === 'net') {
+    if (isHost) {
+      votes['host'] = index;
+      publish({ type: 'vote', playerId: 'host', answer: index });
+      document.querySelectorAll('#options .option').forEach(el => el.classList.add('disabled'));
+      if (Object.keys(votes).length >= players.length) {
+        finishRoundHost();
+      } else {
+        document.getElementById('waitingArea').classList.remove('hidden');
+        document.getElementById('questionArea').classList.add('hidden');
+        document.getElementById('waitingText').textContent = 'Ожидание ответов других игроков...';
+      }
+    } else {
+      votes[myId] = index;
+      document.querySelectorAll('#options .option').forEach(el => el.classList.add('disabled'));
+      document.getElementById('waitingArea').classList.remove('hidden');
+      document.getElementById('questionArea').classList.add('hidden');
+      document.getElementById('waitingText').textContent = 'Ожидание ответов других игроков...';
+      publish({ type: 'answer', id: myId, answer: index });
+    }
+  } else {
+    roundFinished = true;
+    votes[myId] = index;
+    hideTimer();
+    const q = gameQuestions[current];
+    ensureStats(myId);
+    if (index === q.a) playerStats[myId].correct++;
+    else playerStats[myId].wrong++;
+    showAnswerResult(index, q.a);
+    updateVotersUI();
+    updatePlayersBar();
+    setTimeout(() => nextQuestionSolo(), 2500);
+  }
+}
+
+function finishRoundHost() {
+  if (roundFinished) return;
+  roundFinished = true;
+  stopTimer();
+  hideTimer();
+
+  const q = gameQuestions[current];
+  // Начисляем очки и статистику
+  players.forEach(p => {
+    ensureStats(p.id);
+    const v = votes[p.id];
+    if (v === q.a) {
+      p.score++;
+      playerStats[p.id].correct++;
+    } else if (v === -1 || v === undefined) {
+      playerStats[p.id].timeout++;
+    } else {
+      playerStats[p.id].wrong++;
+    }
+  });
+
+  document.getElementById('waitingArea').classList.add('hidden');
+  document.getElementById('questionArea').classList.remove('hidden');
+  showAnswerResult(-2, q.a);
+  updateVotersUI();
+  updatePlayersBar();
+
+  publish({
+    type: 'answerResult',
+    correctAnswer: q.a,
+    players,
+    votes,
+    stats: playerStats
+  });
+  setTimeout(() => nextTurnHost(), 2500);
+}
+
+function showAnswerResult(selected, correctIdx) {
+  const q = gameQuestions[current];
+  document.querySelectorAll('#options .option').forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === correctIdx) el.classList.add('correct');
+    if (i === selected && i !== correctIdx) el.classList.add('wrong');
+  });
+  const fb = document.getElementById('feedback');
+  if (selected === correctIdx) {
+    fb.className = 'feedback show correct';
+    fb.textContent = '✅ Правильно!';
+  } else if (selected === -1 || selected === -2) {
+    fb.className = 'feedback show wrong';
+    fb.textContent = `Правильный ответ: ${letters[correctIdx]} — ${q.o[correctIdx]}`;
+  } else {
+    fb.className = 'feedback show wrong';
+    fb.textContent = `❌ Неправильно. Правильный ответ: ${letters[correctIdx]} — ${q.o[correctIdx]}`;
+  }
+}
+
+function updateVotersUI() {
+  for (let i = 0; i < 4; i++) {
+    const el = document.getElementById('voters-' + i);
+    if (!el) continue;
+    el.innerHTML = '';
+  }
+  if (!roundFinished) return;
+  Object.entries(votes).forEach(([playerId, answerIdx]) => {
+    if (answerIdx < 0 || answerIdx > 3) return;
+    const player = players.find(p => p.id === playerId);
+    if (!player) return;
+    const el = document.getElementById('voters-' + answerIdx);
+    if (!el) return;
+    const div = document.createElement('div');
+    div.className = 'voter-avatar';
+    div.title = player.name;
+    if (player.avatar) {
+      const img = document.createElement('img');
+      img.src = player.avatar;
+      img.style.width = '100%'; img.style.height = '100%';
+      img.style.borderRadius = '50%'; img.style.objectFit = 'cover';
+      div.appendChild(img);
+    } else {
+      div.textContent = (player.name || '?').charAt(0).toUpperCase();
+    }
+    el.appendChild(div);
+  });
+}
+
+function nextQuestionSolo() {
+  current++;
+  if (current < gameQuestions.length) {
+    votes = {};
+    roundFinished = false;
+    answered = false;
+    loadQuestion();
+    startTimer();
+  } else {
+    showResult();
+  }
+}
+
+function nextTurnHost() {
+  if (mode !== 'net') return;
+  currentPlayer = (currentPlayer + 1) % players.length;
+  if (currentPlayer === 0) current++;
+  if (current >= gameQuestions.length) {
+    publish({ type: 'finish', players, stats: playerStats });
+    showResult();
+  } else {
+    votes = {};
+    roundFinished = false;
+    answered = false;
+    const q = gameQuestions[current];
+    publish({
+      type: 'nextQuestion',
+      players, current, currentPlayer,
+      question: { q: q.q, o: q.o }
+    });
+    loadQuestionFromState({ q: q.q, o: q.o });
+    document.getElementById('waitingArea').classList.add('hidden');
+    document.getElementById('questionArea').classList.remove('hidden');
+    startTimer();
+  }
+}
+
+function updatePlayersBar() {
+  const bar = document.getElementById('playersBar');
+  if (!bar) return;
+  bar.innerHTML = '';
+  players.forEach((p, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'player-chip' + (i === currentPlayer ? ' active' : '');
+    chip.innerHTML = `${avatarHTML(p, 24)}<span>${p.name}</span><span class="chip-score">${p.score} ★</span>`;
+    bar.appendChild(chip);
+  });
+  if (mode !== 'solo' && players[currentPlayer]) {
+    const turnBanner = document.getElementById('turnBanner');
+    turnBanner.innerHTML = `Отвечает: ${avatarHTML(players[currentPlayer], 28)}<span class="turn-name">${players[currentPlayer].name}</span>`;
+  }
+}
+
+// ===== ФИНАЛЬНЫЙ ПОДСЧЁТ =====
+function showResult() {
+  stopTimer();
+  hideTimer();
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('result').classList.add('show');
+
+  const sorted = [...players].sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    // При равенстве — у кого меньше ошибок/таймаутов
+    const sa = playerStats[a.id] || { correct: 0, wrong: 0, timeout: 0 };
+    const sb = playerStats[b.id] || { correct: 0, wrong: 0, timeout: 0 };
+    return (sa.wrong + sa.timeout) - (sb.wrong + sb.timeout);
+  });
+  const maxScore = gameQuestions.length;
+  const totalQuestions = gameQuestions.length;
+
+  let emoji, title;
+  if (players.length === 1) {
+    const s = players[0].score;
+    if (s >= 13) { emoji = '🏆'; title = 'Новогодний гений!'; }
+    else if (s >= 10) { emoji = '🎅'; title = 'Отличный результат!'; }
+    else if (s >= 7) { emoji = '🎄'; title = 'Хорошо! Есть куда расти!'; }
+    else if (s >= 4) { emoji = '❄️'; title = 'Неплохо, но стоит повторить!'; }
+    else { emoji = '🎁'; title = 'Начни с «В лесу родилась ёлочка»!'; }
+  } else {
+    const winner = sorted[0];
+    emoji = '🏆';
+    title = `Победитель: ${winner.name}! 🎉`;
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = '';
+
+  // Итоговая строка для одного игрока
+  if (players.length === 1) {
+    const p = players[0];
+    const st = playerStats[p.id] || { correct: 0, wrong: 0, timeout: 0 };
+    const row = document.createElement('div');
+    row.className = 'leaderboard-row first';
+    row.innerHTML = `
+      <span class="leaderboard-rank">🥇</span>
+      <span class="leaderboard-name">${avatarHTML(p, 32)}<span>${p.name}</span></span>
+      <span class="leaderboard-score">${p.score} / ${maxScore}</span>
+    `;
+    lb.appendChild(row);
+
+    const detail = document.createElement('div');
+    detail.style.cssText = 'margin-top:15px;padding:15px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:15px;text-align:left;';
+    detail.innerHTML = `
+      <div style="font-weight:700;margin-bottom:10px;color:#ffd700;">📊 Подробный подсчёт:</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div>✅ Правильных: <strong style="color:#2ecc71;">${st.correct}</strong> из ${totalQuestions}</div>
+        <div>❌ Неправильных: <strong style="color:#e74c3c;">${st.wrong}</strong></div>
+        <div>⏰ Без ответа (таймаут): <strong style="color:#ffd700;">${st.timeout}</strong></div>
+        <div>⭐ Итоговый балл: <strong style="color:#ffd700;">${p.score}</strong> (${Math.round((p.score / maxScore) * 100)}%)</div>
+      </div>
+    `;
+    lb.appendChild(detail);
+  } else {
+    // Мультиплеер — таблица с детальной статистикой
+    sorted.forEach((p, i) => {
+      const st = playerStats[p.id] || { correct: 0, wrong: 0, timeout: 0 };
+      const row = document.createElement('div');
+      row.className = 'leaderboard-row' + (i === 0 ? ' first' : '');
+      const rank = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
+      row.innerHTML = `
+        <span class="leaderboard-rank">${rank}</span>
+        <span class="leaderboard-name">
+          ${avatarHTML(p, 32)}
+          <span style="display:flex;flex-direction:column;align-items:flex-start;">
+            <span>${p.name}</span>
+            <span style="font-size:11px;font-weight:400;color:#a0c4ff;">
+              ✅ ${st.correct} · ❌ ${st.wrong} · ⏰ ${st.timeout}
+            </span>
+          </span>
+        </span>
+        <span class="leaderboard-score">${p.score} / ${maxScore}</span>
+      `;
+      lb.appendChild(row);
+    });
+
+    // Общая сводка
+    const summary = document.createElement('div');
+    summary.style.cssText = 'margin-top:15px;padding:15px;border-radius:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);font-size:14px;text-align:left;';
+    summary.innerHTML = `
+      <div style="font-weight:700;margin-bottom:10px;color:#ffd700;">📊 Как считалось:</div>
+      <div style="display:flex;flex-direction:column;gap:6px;color:#a0c4ff;">
+        <div>• Вопросов всего: <strong>${totalQuestions}</strong></div>
+        <div>• 1 правильный ответ = 1 балл</div>
+        <div>• Таймаут (10 сек) = 0 баллов</div>
+        <div>• При равенстве очков побеждает тот, у кого меньше ошибок и таймаутов</div>
+      </div>
+    `;
+    lb.appendChild(summary);
+  }
+}
+
+function leaveRoom() {
+  stopTimer();
+  hideTimer();
+  if (mqttClient) { try { mqttClient.end(true); } catch(e){} mqttClient = null; }
+  roomCode = null; isHost = false; players = []; current = 0; currentPlayer = 0;
+  votes = {}; roundFinished = false; playerStats = {};
+  document.getElementById('hostRoom').classList.add('hidden');
+  document.getElementById('clientWait').classList.add('hidden');
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('setup').classList.remove('hidden');
+  document.getElementById('netStatus').classList.add('hidden');
+}
+
+function restartQuiz() {
+  if (mode === 'net') { leaveRoom(); return; }
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('setup').classList.remove('hidden');
+  document.getElementById('progressBar').style.width = '0%';
+  players = []; current = 0; currentPlayer = 0; answered = false; votes = {}; roundFinished = false;
+  playerStats = {};
+  stopTimer();
+  hideTimer();
+}
+
+for (let i = 0; i < 30; i++) {
+  const s = document.createElement('div');
+  s.className = 'snowflake';
+  s.textContent = '❄';
+  s.style.left = Math.random() * 100 + 'vw';
+  s.style.fontSize = (10 + Math.random() * 20) + 'px';
+  s.style.animationDuration = (5 + Math.random() * 10) + 's';
+  s.style.animationDelay = Math.random() * 10 + 's';
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
